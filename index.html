@@ -1,0 +1,172 @@
+﻿<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>英語試験クイズラボ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orbit"></div>
+  <div class="bg-grid"></div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div>
+        <div class="brand-title">英語試験クイズラボ</div>
+        <div class="brand-sub">英検準一級 / TOEIC / TOEFL / GTEC / IELTS</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="resetAll" class="ghost">リセット</button>
+      <button id="showAbout" class="ghost">使い方</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel settings" id="settingsPanel">
+      <h1>クイズを組み立てる</h1>
+      <p class="lead">試験・難易度・出題数を選ぶと、ランダムに出題します。長文は日本語訳の切替つき。</p>
+
+      <div class="group">
+        <div class="group-title">試験</div>
+        <div class="chips" id="examChips">
+          <label class="chip"><input type="checkbox" value="Eiken" checked> 英検準一級</label>
+          <label class="chip"><input type="checkbox" value="TOEIC" checked> TOEIC</label>
+          <label class="chip"><input type="checkbox" value="TOEFL" checked> TOEFL</label>
+          <label class="chip"><input type="checkbox" value="GTEC" checked> GTEC</label>
+          <label class="chip"><input type="checkbox" value="IELTS" checked> IELTS</label>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-title">難易度</div>
+        <div class="chips" id="difficultyChips">
+          <label class="chip"><input type="checkbox" value="Easy" checked> Easy</label>
+          <label class="chip"><input type="checkbox" value="Medium" checked> Medium</label>
+          <label class="chip"><input type="checkbox" value="Hard" checked> Hard</label>
+        </div>
+      </div>
+
+      <div class="group inline">
+        <div>
+          <div class="group-title">出題数</div>
+          <input id="countInput" type="range" min="5" max="200" step="5" value="20" />
+          <div class="count-inline">
+            <input id="countNumber" type="number" min="5" max="200" step="5" value="20" />
+            <div class="count-value"><span id="countValue">20</span>問</div>
+          </div>
+        </div>
+        <div class="toggle">
+          <input id="includePassage" type="checkbox" checked />
+          <label for="includePassage">長文問題を含める</label>
+        </div>
+        <div class="toggle">
+          <input id="wordOnly" type="checkbox" />
+          <label for="wordOnly">単語クイズのみ</label>
+        </div>
+        <div class="toggle">
+          <input id="passageOnly" type="checkbox" />
+          <label for="passageOnly">長文だけ</label>
+        </div>
+      </div>
+
+      <div class="group inline">
+        <div>
+          <div class="group-title">モード</div>
+          <div class="mode">
+            <label><input type="radio" name="mode" value="practice" checked> 練習（解答後に解説）</label>
+            <label><input type="radio" name="mode" value="exam"> 本番風（最後に解説）</label>
+          </div>
+        </div>
+        <div class="timer">
+          <div class="group-title">タイマー</div>
+          <select id="timerSelect">
+            <option value="0">なし</option>
+            <option value="10">10分</option>
+            <option value="15">15分</option>
+            <option value="20">20分</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="startBtn" class="primary">クイズ開始</button>
+      <div id="settingsNote" class="note"></div>
+    </section>
+
+    <section class="panel quiz" id="quizPanel" hidden>
+      <div class="quiz-top">
+        <div class="progress">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="quiz-meta">
+          <div id="questionCount">1 / 20</div>
+          <div id="timer">--:--</div>
+        </div>
+      </div>
+
+      <div class="card" id="questionCard">
+        <div class="question-tags" id="questionTags"></div>
+        <h2 id="questionText"></h2>
+
+        <div class="passage" id="passageBox" hidden>
+          <div class="passage-header">
+            <div class="passage-title">長文</div>
+            <div class="passage-actions">
+              <button id="toggleTranslation" class="ghost small">日本語訳を表示</button>
+            </div>
+          </div>
+          <div class="passage-body" id="passageBody"></div>
+          <div class="passage-body" id="passageBodyJP" hidden></div>
+        </div>
+
+        <div class="choices" id="choices"></div>
+      </div>
+
+      <div class="feedback" id="feedback" hidden>
+        <div id="feedbackTitle"></div>
+        <div id="feedbackBody"></div>
+      </div>
+
+      <div class="quiz-actions">
+        <button id="homeFromQuiz" class="ghost">ホーム</button>
+        <button id="prevBtn" class="ghost">戻る</button>
+        <button id="nextBtn" class="primary">次へ</button>
+      </div>
+    </section>
+
+    <section class="panel result" id="resultPanel" hidden>
+      <h2>結果</h2>
+      <div class="score" id="scoreBox"></div>
+      <div class="result-actions">
+        <button id="homeFromResult" class="ghost">ホーム</button>
+        <button id="reviewBtn" class="ghost">解説を見る</button>
+        <button id="restartBtn" class="primary">もう一度</button>
+      </div>
+      <div id="reviewList" class="review" hidden></div>
+    </section>
+  </main>
+
+  <div id="aboutModal" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>使い方</h3>
+        <button id="closeAbout" class="ghost">閉じる</button>
+      </div>
+      <ul class="modal-list">
+        <li>試験・難易度・出題数を選び「クイズ開始」。</li>
+        <li>練習モードは解答直後に解説が表示されます。</li>
+        <li>本番風モードは最後にまとめて解説が表示されます。</li>
+        <li>長文問題は日本語訳の表示/非表示を切り替えできます。</li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+
+
